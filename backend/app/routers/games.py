@@ -8,6 +8,7 @@ from ..core.database import get_db
 from ..schemas.game import GameResponse
 from ..schemas.common import PageResponse, DataResponse
 from ..services.game_service import game_service
+from ..services.review_service import review_service
 
 router = APIRouter(prefix="/games", tags=["游戏"])
 
@@ -52,4 +53,7 @@ async def get_categories(db: Session = Depends(get_db)):
 async def get_game(game_id: int, db: Session = Depends(get_db)):
     """获取游戏详情"""
     game = game_service.get_by_id(db, game_id)
-    return DataResponse(data=GameResponse.model_validate(game))
+    game_data = GameResponse.model_validate(game).model_dump()
+    review_summary = review_service.get_game_review_summary(db, game_id)
+    game_data["review_summary"] = review_summary.model_dump()
+    return DataResponse(data=game_data)
