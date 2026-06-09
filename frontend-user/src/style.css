@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  min-height: 100vh;
+  color: #e2e8f0;
+}
+
+/* 玻璃拟态卡片 */
+.glass-card {
+  @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-xl;
+}
+
+.glass-card-hover {
+  @apply glass-card transition-all duration-300 hover:bg-white/10 hover:border-cyan-500/30 hover:shadow-lg hover:shadow-cyan-500/10;
+}
+
+/* 科技感按钮 */
+.btn-cyber {
+  @apply px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg 
+         transition-all duration-300 hover:from-cyan-400 hover:to-blue-500 
+         hover:shadow-lg hover:shadow-cyan-500/25 active:scale-95
+         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none;
+}
+
+.btn-cyber-outline {
+  @apply px-6 py-3 bg-transparent border-2 border-cyan-500 text-cyan-400 font-semibold rounded-lg 
+         transition-all duration-300 hover:bg-cyan-500/10 hover:border-cyan-400
+         active:scale-95;
+}
+
+.btn-danger {
+  @apply px-6 py-3 bg-gradient-to-r from-red-500 to-rose-600 text-white font-semibold rounded-lg 
+         transition-all duration-300 hover:from-red-400 hover:to-rose-500 
+         hover:shadow-lg hover:shadow-red-500/25 active:scale-95;
+}
+
+/* 输入框 */
+.input-cyber {
+  @apply w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-lg text-white
+         placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20
+         transition-all duration-300;
+}
+
+/* 下拉框 */
+.select-cyber {
+  @apply px-4 py-3 bg-slate-800 border border-slate-600 rounded-lg text-white
+         focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20
+         transition-all duration-300 cursor-pointer;
+  /* 统一左右内边距，自定义箭头 */
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.25rem;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.select-cyber option {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  padding: 0.75rem;
+}
+
+.select-cyber option:checked,
+.select-cyber option:hover {
+  background-color: #0891b2;
+  color: white;
+}
+
+/* HUD风格边框 */
+.hud-border {
+  position: relative;
+}
+
+.hud-border::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  pointer-events: none;
+  clip-path: polygon(
+    0 10px,
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+/* 加载动画 */
+.loading-spinner {
+  @apply inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
+}
+
+/* Toast通知 */
+.toast {
+  @apply fixed top-20 right-4 z-50 px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300;
+}
+
+.toast-success {
+  @apply bg-emerald-500/90 text-white backdrop-blur-sm;
+}
+
+.toast-error {
+  @apply bg-red-500/90 text-white backdrop-blur-sm;
+}
+
+.toast-info {
+  @apply bg-cyan-500/90 text-white backdrop-blur-sm;
+}
+
+/* 价格标签 */
+.price-tag {
+  @apply text-cyan-400 font-bold;
+}
+
+.price-original {
+  @apply text-slate-500 line-through text-sm;
+}
+
+/* 徽章 */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-featured {
+  @apply bg-gradient-to-r from-amber-500 to-orange-500 text-white;
+}
+
+.badge-discount {
+  @apply bg-gradient-to-r from-green-500 to-emerald-500 text-white;
+}
+
+/* 模态框样式 */
+.modal-overlay {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+  @apply w-full mx-auto transform transition-all;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

@@ -1,0 +1,239 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0f172a;
+  min-height: 100vh;
+  color: #e2e8f0;
+}
+
+/* 玻璃拟态卡片 */
+.glass-card {
+  @apply bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl;
+}
+
+/* 按钮 */
+.btn-primary {
+  @apply px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium rounded-lg 
+         transition-all duration-300 hover:from-cyan-400 hover:to-blue-500 
+         hover:shadow-lg hover:shadow-cyan-500/25 active:scale-95
+         disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply px-4 py-2.5 bg-slate-700 text-slate-200 font-medium rounded-lg 
+         transition-all duration-300 hover:bg-slate-600 active:scale-95;
+}
+
+.btn-danger {
+  @apply px-4 py-2.5 bg-red-600 text-white font-medium rounded-lg 
+         transition-all duration-300 hover:bg-red-500 active:scale-95;
+}
+
+.btn-success {
+  @apply px-4 py-2.5 bg-emerald-600 text-white font-medium rounded-lg 
+         transition-all duration-300 hover:bg-emerald-500 active:scale-95;
+}
+
+/* 输入框 */
+.input-admin {
+  @apply w-full px-3 py-2.5 bg-slate-900/80 border border-slate-600 rounded-lg text-white
+         placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500
+         transition-all duration-300;
+}
+
+/* 下拉框 */
+.select-admin {
+  @apply w-full px-3 py-2.5 bg-slate-900/80 border border-slate-600 rounded-lg text-white
+         focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500
+         transition-all duration-300 cursor-pointer;
+  /* 统一左右内边距，自定义箭头 */
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2306b6d4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.25rem;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.select-admin option {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  padding: 0.5rem;
+}
+
+.select-admin option:checked,
+.select-admin option:hover {
+  background-color: #0891b2;
+  color: white;
+}
+
+/* 日期输入框 */
+.input-admin[type="date"] {
+  color-scheme: dark;
+}
+
+.input-admin[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+/* 数字输入框隐藏箭头 */
+.input-admin[type="number"]::-webkit-inner-spin-button,
+.input-admin[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-admin[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* 复选框美化 */
+input[type="checkbox"] {
+  @apply rounded border-slate-500 bg-slate-700 text-cyan-500 
+         focus:ring-cyan-500 focus:ring-offset-0 focus:ring-2
+         cursor-pointer transition-colors;
+}
+
+input[type="checkbox"]:checked {
+  @apply bg-cyan-500 border-cyan-500;
+}
+
+/* 表格 */
+.table-admin {
+  @apply w-full;
+}
+
+.table-admin th {
+  @apply px-4 py-3 text-left text-sm font-semibold text-slate-300 border-b border-slate-700;
+}
+
+.table-admin td {
+  @apply px-4 py-3 text-sm text-slate-300 border-b border-slate-700/50;
+}
+
+.table-admin tbody tr:hover {
+  @apply bg-slate-700/30;
+}
+
+/* 加载动画 */
+.loading-spinner {
+  @apply inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.5);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
+}
+
+/* 徽章 */
+.badge {
+  @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+}
+
+/* Toast */
+.toast {
+  @apply fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg;
+}
+
+.toast-success {
+  @apply bg-emerald-600 text-white;
+}
+
+.toast-error {
+  @apply bg-red-600 text-white;
+}
+
+.toast-info {
+  @apply bg-cyan-600 text-white;
+}
+
+/* 模态框 */
+.modal-overlay {
+  @apply fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4;
+}
+
+.modal-content {
+  @apply bg-slate-800 border border-slate-600 rounded-xl shadow-2xl w-full mx-4;
+  box-shadow: 0 0 40px rgba(6, 182, 212, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* 图片上传区域 */
+.upload-area {
+  @apply w-full border-2 border-dashed border-slate-600 rounded-lg cursor-pointer
+         transition-all duration-300 flex items-center justify-center;
+  min-height: 140px;
+}
+
+.upload-area:hover {
+  @apply border-cyan-500 bg-cyan-500/5;
+}
+
+.upload-area--uploading {
+  @apply border-cyan-500/50 bg-slate-900/50;
+  pointer-events: none;
+}
+
+.upload-area--has-image {
+  @apply border-slate-600 p-0 overflow-hidden;
+}
+
+.upload-area--has-image:hover {
+  @apply border-cyan-500;
+}
+
+.upload-preview {
+  @apply relative w-full;
+}
+
+.upload-preview-img {
+  @apply w-full h-40 object-cover;
+}
+
+.upload-preview-overlay {
+  @apply absolute inset-0 bg-black/50 flex items-center justify-center 
+         opacity-0 transition-opacity duration-300;
+}
+
+.upload-area:hover .upload-preview-overlay {
+  @apply opacity-100;
+}
+
+/* 日期选择器 */
+.date-picker-wrapper {
+  @apply w-full cursor-pointer;
+}
+
+.date-picker-wrapper input[type="date"] {
+  pointer-events: none;
+}
