@@ -56,6 +56,127 @@
               </div>
             </div>
           </div>
+
+          <!-- 用户评价区域 -->
+          <div class="glass-card p-6">
+            <h2 class="text-xl font-semibold text-white mb-6">玩家评价</h2>
+            
+            <!-- 评价统计 -->
+            <div class="flex items-center gap-6 mb-6 pb-6 border-b border-white/10">
+              <div class="text-center">
+                <div class="text-4xl font-bold text-amber-400">{{ reviewsData.avg_rating ? reviewsData.avg_rating.toFixed(1) : game.rating }}</div>
+                <div class="flex mt-1">
+                  <svg v-for="i in 5" :key="i" 
+                       :class="['w-4 h-4', i <= Math.round(reviewsData.avg_rating || game.rating) ? 'text-amber-400' : 'text-slate-600']" 
+                       fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </div>
+                <div class="text-slate-400 text-sm mt-1">{{ reviewsData.total || 0 }} 条评价</div>
+              </div>
+            </div>
+
+            <!-- 写评价区域 -->
+            <div v-if="userStore.isLoggedIn && reviewStatus.can_review && !reviewStatus.has_reviewed" class="mb-6 p-4 bg-slate-800/50 rounded-xl">
+              <h3 class="text-lg font-medium text-white mb-4">发表评价</h3>
+              
+              <!-- 评分选择 -->
+              <div class="mb-4">
+                <label class="text-slate-400 text-sm mb-2 block">评分</label>
+                <div class="flex gap-1">
+                  <button 
+                    v-for="i in 5" 
+                    :key="i"
+                    @click="newReview.rating = i"
+                    class="p-1 transition-transform hover:scale-110"
+                  >
+                    <svg 
+                      :class="['w-8 h-8 transition-colors', i <= newReview.rating ? 'text-amber-400' : 'text-slate-600 hover:text-amber-400/50']" 
+                      fill="currentColor" 
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- 评价内容 -->
+              <div class="mb-4">
+                <label class="text-slate-400 text-sm mb-2 block">评价内容 <span class="text-red-400">*</span></label>
+                <textarea 
+                  v-model="newReview.content"
+                  rows="3"
+                  placeholder="请分享你的游戏体验（必填）..."
+                  class="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 resize-none"
+                ></textarea>
+              </div>
+              
+              <button 
+                @click="submitReview"
+                :disabled="submittingReview || newReview.rating === 0 || !newReview.content.trim()"
+                class="btn-cyber px-6 py-2 disabled:opacity-50"
+              >
+                <span v-if="submittingReview" class="loading-spinner w-4 h-4"></span>
+                <span>{{ submittingReview ? '提交中...' : '提交评价' }}</span>
+              </button>
+            </div>
+
+            <!-- 已评价提示 -->
+            <div v-else-if="userStore.isLoggedIn && reviewStatus.has_reviewed" class="mb-6 p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl">
+              <div class="flex items-center gap-2 text-cyan-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>您已评价过该游戏</span>
+              </div>
+            </div>
+
+            <!-- 未购买提示 -->
+            <div v-else-if="userStore.isLoggedIn && !reviewStatus.can_review" class="mb-6 p-4 bg-slate-800/50 rounded-xl">
+              <p class="text-slate-400">购买并完成订单后即可评价该游戏</p>
+            </div>
+
+            <!-- 未登录提示 -->
+            <div v-else-if="!userStore.isLoggedIn" class="mb-6 p-4 bg-slate-800/50 rounded-xl">
+              <router-link to="/login" class="text-cyan-400 hover:underline">登录</router-link>
+              <span class="text-slate-400"> 后即可评价该游戏</span>
+            </div>
+
+            <!-- 评价列表 -->
+            <div v-if="reviewsLoading" class="space-y-4">
+              <div v-for="i in 3" :key="i" class="animate-pulse p-4 bg-slate-800/30 rounded-lg">
+                <div class="h-4 bg-slate-700 rounded w-1/4 mb-3"></div>
+                <div class="h-3 bg-slate-700 rounded w-full"></div>
+              </div>
+            </div>
+            <div v-else-if="reviews.length > 0" class="space-y-4">
+              <div v-for="review in reviews" :key="review.id" class="p-4 bg-slate-800/30 rounded-lg">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-slate-700 flex-shrink-0 overflow-hidden">
+                    <img v-if="review.user_avatar" :src="review.user_avatar" class="w-full h-full object-cover" />
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-3 mb-1">
+                      <span class="text-white font-medium">{{ review.user_nickname || '游戏玩家' }}</span>
+                      <div class="flex">
+                        <svg v-for="i in 5" :key="i" 
+                             :class="['w-4 h-4', i <= review.rating ? 'text-amber-400' : 'text-slate-600']" 
+                             fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      </div>
+                      <span class="text-slate-500 text-sm">{{ formatDate(review.created_at) }}</span>
+                    </div>
+                    <p v-if="review.content" class="text-slate-300 text-sm leading-relaxed">{{ review.content }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="text-center py-8 text-slate-500">
+              暂无评价，快来成为第一个评价的玩家吧！
+            </div>
+          </div>
         </div>
 
         <!-- 右侧：购买区域 -->
@@ -68,12 +189,12 @@
             <div class="flex items-center gap-2 mb-4">
               <div class="flex">
                 <svg v-for="i in 5" :key="i" 
-                     :class="['w-5 h-5', i <= Math.round(game.rating) ? 'text-amber-400' : 'text-slate-600']" 
+                     :class="['w-5 h-5', i <= Math.round(reviewsData.avg_rating || game.rating) ? 'text-amber-400' : 'text-slate-600']" 
                      fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
               </div>
-              <span class="text-amber-400 font-semibold">{{ game.rating }}</span>
+              <span class="text-amber-400 font-semibold">{{ reviewsData.avg_rating ? reviewsData.avg_rating.toFixed(1) : game.rating }}</span>
               <span class="text-slate-400 text-sm">| 已售 {{ game.sales }}</span>
             </div>
 
@@ -138,7 +259,7 @@
 <script setup>
 import { ref, onMounted, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { gameApi, orderApi } from '../api'
+import { gameApi, orderApi, reviewApi } from '../api'
 import { useUserStore } from '../stores/user'
 import { useCartStore } from '../stores/cart'
 
@@ -153,6 +274,13 @@ const loading = ref(true)
 const buyLoading = ref(false)
 const cartLoading = ref(false)
 
+const reviews = ref([])
+const reviewsLoading = ref(true)
+const reviewsData = ref({ list: [], total: 0, avg_rating: null })
+const reviewStatus = ref({ can_review: false, has_reviewed: false, review: null })
+const newReview = ref({ rating: 0, content: '' })
+const submittingReview = ref(false)
+
 const fetchGame = async () => {
   loading.value = true
   try {
@@ -162,6 +290,76 @@ const fetchGame = async () => {
     console.error('获取游戏详情失败', e)
   } finally {
     loading.value = false
+  }
+}
+
+const fetchReviews = async () => {
+  reviewsLoading.value = true
+  try {
+    const res = await reviewApi.getGameReviews(route.params.id, { page: 1, page_size: 20 })
+    reviewsData.value = res.data
+    reviews.value = res.data.list || []
+  } catch (e) {
+    console.error('获取评价失败', e)
+  } finally {
+    reviewsLoading.value = false
+  }
+}
+
+const fetchReviewStatus = async () => {
+  if (!userStore.isLoggedIn) return
+  try {
+    const res = await reviewApi.checkMyReviewStatus(route.params.id)
+    reviewStatus.value = res.data
+  } catch (e) {
+    console.error('获取评价状态失败', e)
+  }
+}
+
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr)
+  return date.toLocaleDateString('zh-CN')
+}
+
+const submitReview = async () => {
+  if (newReview.value.rating === 0) {
+    showToast('请选择评分', 'error')
+    return
+  }
+  
+  if (!newReview.value.content || !newReview.value.content.trim()) {
+    showToast('请填写评价内容', 'error')
+    return
+  }
+  
+  submittingReview.value = true
+  try {
+    const canReviewRes = await reviewApi.getMyCanReviewGames()
+    const canReviewGames = canReviewRes.data || []
+    const targetGame = canReviewGames.find(g => g.game_id === parseInt(route.params.id))
+    
+    if (!targetGame) {
+      showToast('您无法评价该游戏', 'error')
+      return
+    }
+    
+    await reviewApi.createReview({
+      game_id: parseInt(route.params.id),
+      order_id: targetGame.order_id,
+      rating: newReview.value.rating,
+      content: newReview.value.content.trim()
+    })
+    
+    showToast('评价成功！', 'success')
+    newReview.value = { rating: 0, content: '' }
+    
+    await fetchReviews()
+    await fetchReviewStatus()
+    await fetchGame()
+  } catch (e) {
+    showToast(e.detail || '评价失败', 'error')
+  } finally {
+    submittingReview.value = false
   }
 }
 
@@ -205,5 +403,7 @@ const handleBuyNow = async () => {
 
 onMounted(() => {
   fetchGame()
+  fetchReviews()
+  fetchReviewStatus()
 })
 </script>

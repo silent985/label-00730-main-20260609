@@ -63,21 +63,41 @@
             <div 
               v-for="item in order.items" 
               :key="item.id"
-              class="flex items-center gap-4 py-2"
+              class="flex items-center gap-4 py-2 border-b border-white/5 last:border-0"
             >
               <img 
                 :src="item.game_cover" 
                 :alt="item.game_name"
-                class="w-20 h-12 object-cover rounded"
+                class="w-20 h-12 object-cover rounded cursor-pointer hover:opacity-80 transition-opacity"
+                @click="goToGameDetail(item.game_id)"
               />
               <div class="flex-1 min-w-0">
-                <h4 class="text-white truncate">{{ item.game_name }}</h4>
+                <h4 
+                  class="text-white truncate cursor-pointer hover:text-cyan-400 transition-colors"
+                  @click="goToGameDetail(item.game_id)"
+                >
+                  {{ item.game_name }}
+                </h4>
                 <p class="text-sm text-slate-400">
                   ¥{{ (item.price / 100).toFixed(2) }} × {{ item.quantity }}
                 </p>
               </div>
-              <div class="text-cyan-400 font-semibold">
-                ¥{{ (item.price * item.quantity / 100).toFixed(2) }}
+              <div class="flex items-center gap-3">
+                <div class="text-cyan-400 font-semibold">
+                  ¥{{ (item.price * item.quantity / 100).toFixed(2) }}
+                </div>
+                <template v-if="order.status === 'completed'">
+                  <button 
+                    v-if="!isGameReviewed(item.game_id)"
+                    @click.stop="goToReview(item.game_id, order.id)"
+                    class="px-3 py-1 text-sm bg-amber-500/20 text-amber-400 rounded-lg hover:bg-amber-500/30 transition-colors"
+                  >
+                    去评价
+                  </button>
+                  <span v-else class="px-3 py-1 text-sm text-slate-500">
+                    已评价
+                  </span>
+                </template>
               </div>
             </div>
           </div>
@@ -238,9 +258,11 @@
 
 <script setup>
 import { ref, onMounted, inject } from 'vue'
-import { orderApi } from '../api'
+import { useRouter } from 'vue-router'
+import { orderApi, reviewApi } from '../api'
 import { useUserStore } from '../stores/user'
 
+const router = useRouter()
 const userStore = useUserStore()
 const showToast = inject('showToast')
 
@@ -251,6 +273,7 @@ const page = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const actionLoading = ref(null)
+const reviewedGameIds = ref([])
 
 const statusTabs = [
   { label: '全部订单', value: '' },
@@ -291,6 +314,36 @@ const formatDate = (dateStr) => {
   })
 }
 
+const fetchReviewedGames = async () => {
+  if (!userStore.isLoggedIn) return
+  try {
+    const res = await reviewApi.getMyCanReviewGames()
+    const canReviewGames = res.data || []
+    const allGamesInCompletedOrders = new Set()
+    orders.value.forEach(o => {
+      if (o.status === 'completed') {
+        o.items.forEach(i => allGamesInCompletedOrders.add(i.game_id))
+      }
+    })
+    const canReviewIds = new Set(canReviewGames.map(g => g.game_id))
+    reviewedGameIds.value = [...allGamesInCompletedOrders].filter(id => !canReviewIds.has(id))
+  } catch (e) {
+    console.error('获取评价状态失败', e)
+  }
+}
+
+const isGameReviewed = (gameId) => {
+  return reviewedGameIds.value.includes(gameId)
+}
+
+const goToGameDetail = (gameId) => {
+  router.push(`/games/${gameId}`)
+}
+
+const goToReview = (gameId, orderId) => {
+  router.push(`/games/${gameId}`)
+}
+
 const fetchOrders = async () => {
   loading.value = true
   try {
@@ -300,6 +353,8 @@ const fetchOrders = async () => {
     const res = await orderApi.getOrders(params)
     orders.value = res.data || []
     total.value = res.total || 0
+    
+    await fetchReviewedGames()
   } catch (e) {
     console.error('获取订单失败', e)
   } finally {
