@@ -69,6 +69,12 @@ export const gameApi = {
   getFeatured: (limit = 6) => api.get("/games/featured", { params: { limit } }),
   getCategories: () => api.get("/games/categories"),
   getGame: (id) => api.get(`/games/${id}`),
+  getReviews: (id, params) => api.get(`/games/${id}/reviews`, { params }),
+  getMyReview: (id) => api.get(`/games/${id}/reviews/my`),
+  canReview: (id) => api.get(`/games/${id}/can-review`),
+  createReview: (id, data) => api.post(`/games/${id}/reviews`, data),
+  updateReview: (id, data) => api.put(`/games/reviews/${id}`, data),
+  deleteReview: (id) => api.delete(`/games/reviews/${id}`),
 };
 
 // 购物车相关

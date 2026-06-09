@@ -32,3 +32,4 @@ class Game(Base):
     # 关联
     order_items = relationship("OrderItem", back_populates="game")
     cart_items = relationship("CartItem", back_populates="game")
+    reviews = relationship("Review", back_populates="game", cascade="all, delete-orphan")

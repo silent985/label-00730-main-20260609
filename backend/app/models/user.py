@@ -25,3 +25,4 @@ class User(Base):
     orders = relationship("Order", back_populates="user")
     cart_items = relationship("CartItem", back_populates="user")
     logs = relationship("OperationLog", back_populates="user")
+    reviews = relationship("Review", back_populates="user", cascade="all, delete-orphan")
