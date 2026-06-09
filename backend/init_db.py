@@ -8,6 +8,10 @@ from app.core.database import engine, Base, SessionLocal
 from app.core.security import get_password_hash
 from app.models.user import User
 from app.models.game import Game
+from app.models.order import Order, OrderItem
+from app.models.cart import CartItem
+from app.models.log import OperationLog
+from app.models.review import Review
 
 def init_database():
     """初始化数据库"""

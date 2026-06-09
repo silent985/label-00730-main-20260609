@@ -91,4 +91,12 @@ export const orderApi = {
   confirmReceive: (id) => api.post(`/orders/${id}/confirm`),
 };
 
+// 评价相关
+export const reviewApi = {
+  getGameReviews: (gameId, params) =>
+    api.get(`/reviews/games/${gameId}`, { params }),
+  getEligibility: (gameId) => api.get(`/reviews/games/${gameId}/eligibility`),
+  createReview: (data) => api.post("/reviews", data),
+};
+
 export default api;
