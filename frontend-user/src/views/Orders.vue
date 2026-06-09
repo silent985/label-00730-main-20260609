@@ -76,8 +76,18 @@
                   ¥{{ (item.price / 100).toFixed(2) }} × {{ item.quantity }}
                 </p>
               </div>
-              <div class="text-cyan-400 font-semibold">
-                ¥{{ (item.price * item.quantity / 100).toFixed(2) }}
+              <div class="flex items-center gap-3">
+                <div class="text-cyan-400 font-semibold">
+                  ¥{{ (item.price * item.quantity / 100).toFixed(2) }}
+                </div>
+                <button 
+                  v-if="order.status === 'completed'"
+                  @click="goToReview(item.game_id)"
+                  class="btn-cyber-outline text-xs py-1.5 px-3 flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                  <span>评价</span>
+                </button>
               </div>
             </div>
           </div>
@@ -238,9 +248,11 @@
 
 <script setup>
 import { ref, onMounted, inject } from 'vue'
+import { useRouter } from 'vue-router'
 import { orderApi } from '../api'
 import { useUserStore } from '../stores/user'
 
+const router = useRouter()
 const userStore = useUserStore()
 const showToast = inject('showToast')
 
@@ -385,6 +397,10 @@ const handleCancel = async (orderId) => {
   } finally {
     actionLoading.value = null
   }
+}
+
+const goToReview = (gameId) => {
+  router.push(`/games/${gameId}`)
 }
 
 onMounted(() => {
