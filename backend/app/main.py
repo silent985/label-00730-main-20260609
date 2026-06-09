@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .core.config import settings
 from .core.database import engine, Base
-from .routers import auth_router, games_router, cart_router, orders_router, admin_router
+from .routers import auth_router, games_router, cart_router, orders_router, admin_router, reviews_router
 
 # 创建应用
 app = FastAPI(
@@ -42,6 +42,7 @@ app.include_router(auth_router, prefix=settings.API_PREFIX)
 app.include_router(games_router, prefix=settings.API_PREFIX)
 app.include_router(cart_router, prefix=settings.API_PREFIX)
 app.include_router(orders_router, prefix=settings.API_PREFIX)
+app.include_router(reviews_router, prefix=settings.API_PREFIX)
 app.include_router(admin_router, prefix=settings.API_PREFIX)
 
 # 挂载静态文件目录
